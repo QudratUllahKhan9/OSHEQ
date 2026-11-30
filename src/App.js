@@ -9,32 +9,37 @@ import Enroll from './pages/Enroll';
 import QualificationsPage from './pages/QualificationsPage';
 import ConsultationPage from './components/About/ConsultationPage';
 import ApproachPage from './components/About/ApproachPage';
-import AtpApply from './pages/AtpApply';
-import AtpPortal from './pages/AtpPortal';
-import AdminPanel from './pages/AdminPanel';
+import StudentRegister from './pages/StudentRegister';
+import StudentLogin from './pages/StudentLogin';
+import StudentPortal from './pages/StudentPortal';
 import ScrollToTop from "./ScrollToTop";
 
 import './unified-theme.css';
 
 function App() {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
       <Routes>
-        <Route path="/atp" element={<Atp />} />
-        <Route path="/atp/login" element={<AtpPortal />} />
-        <Route path="/atp/portal" element={<AtpPortal />} />
-        <Route path="/become-atp" element={<AtpApply />} />
-        <Route path="/admin" element={<AdminPanel />} />
-        <Route path="/BecomeATP" element={<Register />} />
+        {/* -------- student account flow (registration -> approval -> certificates) */}
+        <Route path="/register" element={<StudentRegister />} />
+        <Route path="/login" element={<StudentLogin />} />
+        <Route path="/portal" element={<StudentPortal />} />
 
+        {/* -------- legacy partner pages kept for existing links */}
+        <Route path="/atp" element={<Atp />} />
+        <Route path="/BecomeATP" element={<StudentRegister accountType="academy" />} />
+        <Route path="/enroll" element={<StudentRegister />} />
+        <Route path="/Register" element={<StudentRegister accountType="academy" />} />
+
+        {/* -------- marketing site */}
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/verify" element={<Verification />} />
-        <Route path="/Register" element={<Register />} />
-        <Route path="/Enroll" element={<Enroll />} />
-        <Route path="/enroll" element={<Enroll />} />
+        <Route path="/verify/:certNo" element={<Verification />} />
+        <Route path="/Enroll" element={<StudentRegister />} />
+        
         <Route path="/consultation" element={<ConsultationPage />} />
         <Route path="/approach" element={<ApproachPage />} />
         <Route path="/qualifications" element={<QualificationsPage />} />

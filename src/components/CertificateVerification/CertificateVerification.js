@@ -1,63 +1,123 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
-  FaCheckCircle, FaTimesCircle, FaUser, FaHashtag,
-  FaDownload, FaEye, FaShieldAlt
-} from 'react-icons/fa';
-import './CertificateVerification.css';
+  FaCheckCircle, FaTimesCircle, FaUser, FaHashtag, FaShieldAlt, FaArrowLeft,
+} from "react-icons/fa";
+import { apiUrl } from "../../api";
+import "./CertificateVerification.css";
 
-// SAME form fields, SAME API endpoint, SAME state, SAME handlers - all preserved
+/**
+ * Public certificate verification.
+ *
+ * Everything talks to the operator's own backend (REACT_APP_API_URL) — no host
+ * is hardcoded here, so the same build works on any domain.
+ *
+ * /verify           -> enter name + certificate number
+ * /verify/:certNo   -> deep link, e.g. the QR / email link, auto-verified
+ */
 const CertificateVerification = () => {
-  const [formData, setFormData] = useState({ fullName: '', certificateNumber: '' });
-  const [verificationResult, setVerificationResult] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { certNo: routeCertNo } = useParams();
+  const navigate = useNavigate();
 
-  // SAME URL/handler
-  const viewCertificate = (url) => {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  const [form, setForm] = useState({ fullName: "", certificateNumber: "" });
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  // SAME download approach
-  const downloadCertificate = async (url, filename) => {
+  const runVerify = useCallback(async (fullName, certificateNumber) => {
+    setLoading(true);
+    setError("");
+    setResult(null);
     try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(blobUrl);
+      const qs = new URLSearchParams({ certNo: String(certificateNumber || "").trim() });
+      if (String(fullName || "").trim()) qs.set("name", String(fullName).trim());
+      const res = await fetch(apiUrl(`/api/verify?${qs.toString()}`));
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || "Certificate not found or details are incorrect.");
+      }
+      setResult(data.certificate);
     } catch (e) {
-      window.open(url, '_blank');
-    }
-  };
-
-  // SAME API call and SAME error states
-  const handleVerify = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setVerificationResult(null);
-    setError(null);
-
-    try {
-      const response = await fetch(`https://osheq-api.vercel.app/api/certificates/verify?username=${encodeURIComponent(formData.fullName)}&certificateNumber=${encodeURIComponent(formData.certificateNumber)}`);
-      if (!response.ok) throw new Error('Certificate not found or details are incorrect.');
-
-      const data = await response.json();
-      setVerificationResult({
-        ...data.certificate,
-        url: `https://osheq-api.vercel.app/certificates/${encodeURIComponent(formData.certificateNumber)}.pdf`
-      });
-    } catch (err) {
-      setError(err.message);
+      setError(e.message || "Verification failed. Please try again.");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
+  }, []);
+
+  // Deep link: /verify/<certNo> — the link printed in the QR and the email.
+  useEffect(() => {
+    if (routeCertNo) {
+      setForm({ fullName: "", certificateNumber: routeCertNo });
+      runVerify("", routeCertNo);
+    }
+  }, [routeCertNo, runVerify]);
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (!form.certificateNumber.trim()) return;
+    runVerify(form.fullName, form.certificateNumber);
   };
 
+  const reset = () => {
+    setResult(null);
+    setError("");
+    setForm({ fullName: "", certificateNumber: "" });
+    navigate("/verify");
+  };
+
+  /* ------------------------------------------------ verified result page */
+  if (result) {
+    return (
+      <section className="vr-page">
+        <div className="vr-card">
+          <dl className="vr-fields">
+            <div className="vr-row">
+              <dt>Full Name</dt>
+              <dd>{result.name || "—"}</dd>
+            </div>
+            <div className="vr-row">
+              <dt>Certificate No</dt>
+              <dd>{result.certNo || "—"}</dd>
+            </div>
+            <div className="vr-row vr-gap">
+              <dt>Course Name</dt>
+              <dd>{result.course || "—"}</dd>
+            </div>
+            <div className="vr-row">
+              <dt>Date</dt>
+              <dd>{result.dateText || "—"}</dd>
+            </div>
+            <div className="vr-row vr-gap">
+              <dt>ATP</dt>
+              <dd>{result.provider || result.academy || "—"}</dd>
+            </div>
+          </dl>
+
+          <h2 className="vr-ok">Your Certificate is Verified</h2>
+
+          <div className="vr-tick" aria-label="verified">
+            <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
+              <circle cx="50" cy="50" r="50" fill="#1a9e2f" />
+              <path
+                d="M27 52.5 43 68 74 33"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          <button type="button" className="vr-again" onClick={reset}>
+            <FaArrowLeft /> Verify another Certificate
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  /* --------------------------------------------------------- input page */
   return (
     <section className="verify-page">
       <div className="verify-hero">
@@ -69,50 +129,52 @@ const CertificateVerification = () => {
         <div className="verify-form-col">
           <div className="card">
             <h2>Enter Details</h2>
-            <p style={{ color: 'var(--text-2)', marginBottom: 20, fontSize: '0.92rem', lineHeight: 1.6 }}>
+            <p style={{ color: "var(--text-2)", marginBottom: 20, fontSize: "0.92rem", lineHeight: 1.6 }}>
               Enter the holder name and certificate number exactly as printed, then click verify.
             </p>
-            <form onSubmit={handleVerify}>
+
+            <form onSubmit={onSubmit}>
               <div className="input-group">
-                {/* SAME field: fullName */}
-                <label><FaUser /> Full Name</label>
-                <input type="text" value={formData.fullName}
-                  onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                  placeholder="As per certificate" required />
+                <label htmlFor="vf-name"><FaUser /> Full Name</label>
+                <input
+                  id="vf-name"
+                  type="text"
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  placeholder="As per certificate"
+                  autoComplete="name"
+                />
               </div>
+
               <div className="input-group">
-                {/* SAME field: certificateNumber */}
-                <label><FaHashtag /> Certificate No</label>
-                <input type="text" value={formData.certificateNumber}
-                  onChange={(e) => setFormData({...formData, certificateNumber: e.target.value})}
-                  placeholder="e.g. OSHEQ-XXXXX" required />
+                <label htmlFor="vf-no"><FaHashtag /> Certificate No</label>
+                <input
+                  id="vf-no"
+                  type="text"
+                  value={form.certificateNumber}
+                  onChange={(e) => setForm({ ...form, certificateNumber: e.target.value })}
+                  placeholder="e.g. 130192"
+                  required
+                />
               </div>
-              <button type="submit" className="verify-btn" disabled={isLoading}>
-                <FaShieldAlt /> {isLoading ? 'Verifying...' : 'Verify Now'}
+
+              <button type="submit" className="verify-btn" disabled={loading}>
+                <FaShieldAlt /> {loading ? "Verifying..." : "Verify Now"}
               </button>
             </form>
           </div>
         </div>
 
         <div className="verify-result-col">
-          {error && <div className="status-box error"><FaTimesCircle /> {error}</div>}
-          {verificationResult && (
-            <div className="status-box success">
-              <h3><FaCheckCircle /> Verification Successful</h3>
-              <div className="result-grid">
-                <p><strong>Holder:</strong> {verificationResult.holderName}</p>
-                <p><strong>Course:</strong> {verificationResult.courseName}</p>
-                <p><strong>Issue Date:</strong> {verificationResult.dateOfIssue}</p>
-              </div>
-
-              <div className="certificate-action-buttons">
-                <button className="action-btn preview-btn" onClick={() => viewCertificate(verificationResult.url)}>
-                  <FaEye /> View Certificate
-                </button>
-                <button className="action-btn download-btn" onClick={() => downloadCertificate(verificationResult.url, `OSHEQ_${verificationResult.certificateNumber}.pdf`)}>
-                  <FaDownload /> Download PDF
-                </button>
-              </div>
+          {error && (
+            <div className="status-box error">
+              <FaTimesCircle /> {error}
+            </div>
+          )}
+          {!error && (
+            <div className="status-box info">
+              <FaCheckCircle /> The certificate number can also be verified with the QR code — scanning it
+              opens the result directly.
             </div>
           )}
         </div>

@@ -231,3 +231,37 @@
   .brand-name .brand-l1 { font-size: 1.3rem; }
   .brand-name .brand-l2 { font-size: 0.85rem; }
 }
+
+/* ---------------- ATP LOGIN hover dropdown (student + academy) ---------------- */
+.login-dropdown { width: 400px; padding: 14px; display: grid; gap: 14px; }
+.dd-group { display: grid; gap: 8px; }
+.dd-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--sienna-700, #9a4a32);
+  padding-bottom: 6px; border-bottom: 1px solid var(--line, #eee5dd);
+}
+.login-dropdown .dropdown-item { padding: 11px 12px; }
+
+/* ---------------- signed-in account bar ---------------- */
+.osheq-header.account-bar { background: #fff; border-bottom: 1px solid var(--line, #eee5dd); box-shadow: 0 2px 14px rgba(40,30,25,.05); }
+.account-bar .who {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 14px 7px 8px; border-radius: 999px;
+  background: #f7f2ec; border: 1px solid var(--line, #eee5dd);
+}
+.account-bar .who-dot {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--sienna-500, #c8553d); color: #fff; font-size: 0.82rem;
+}
+.account-bar .who strong { display: block; font-size: 0.86rem; line-height: 1.1; color: var(--text, #2b2320); }
+.account-bar .who small { display: block; font-size: 0.68rem; color: var(--text-3, #8a7d74); text-transform: uppercase; letter-spacing: .06em; }
+.account-bar .nav-cta { border: 0; cursor: pointer; }
+.mobile-who { padding: 12px 16px; border-bottom: 1px solid var(--line, #eee5dd); }
+.mobile-who strong { display: block; font-size: .95rem; }
+.mobile-who small { color: var(--text-3, #8a7d74); font-size: .75rem; }
+
+@media (max-width: 980px) {
+  .login-dropdown { width: 320px; }
+}

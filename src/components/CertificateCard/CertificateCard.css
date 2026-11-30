@@ -1,9 +1,10 @@
-/* A4 replica — scales with its container, no fixed pixel sizes */
+/* A4 replica of the generated PDF — every position/size is the pt value from
+   backend/src/render-pdf.js expressed as a percentage of the page. */
 .cert-sheet {
   position: relative;
   width: 100%;
   max-width: 794px;
-  aspect-ratio: 794 / 1123;
+  aspect-ratio: 595.276 / 841.89;
   margin: 0 auto;
   background-color: #fff;
   background-repeat: no-repeat;
@@ -24,34 +25,37 @@
   font-family: Montserrat, "Segoe UI", Arial, sans-serif;
   color: #000;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.cf-long {                     /* long names: shrink instead of clipping */
+  left: 2%;
+  right: 2%;
+  font-size: var(--cfit, 4.82cqw);
 }
 .cf-name {
-  top: 36.6%;
+  top: 39.52%;       /* baseline 332.70 pt */
   font-family: "EB Garamond", Garamond, Georgia, serif;
   font-weight: 700;
   color: #15986A;
-  font-size: 3.61cqw;
+  font-size: 4.82cqw;           /* 28.69 pt */
 }
-.cf-course { top: 55.6%; font-weight: 700; font-size: 1.64cqw; }
-.cf-provider { top: 60.8%; font-weight: 600; font-size: 2.04cqw; }
-.cf-dated { top: 66.9%; font-weight: 500; font-size: 1.44cqw; }
-.cf-certno { top: 71.2%; font-weight: 500; font-size: 1.44cqw; }
+.cf-course { top: 54.94%; font-weight: 600; font-size: 2.35cqw; }   /* 14.00 pt */
+.cf-provider { top: 62.87%; font-weight: 600; font-size: 2.73cqw; } /* 16.23 pt */
+.cf-dated { top: 68.34%; font-weight: 500; font-size: 1.92cqw; }    /* 11.44 pt */
+.cf-certno { top: 72.65%; font-weight: 500; font-size: 1.92cqw; }   /* 11.44 pt */
 .cf-qr {
   position: absolute;
-  left: 6.17%;
-  top: 82.7%;
-  width: 13.2%;
+  left: 6.04%;
+  top: 82.66%;
+  width: 13.54%;
   aspect-ratio: 1;
   background: #fff;
   display: grid;
   place-items: center;
+  padding: 0.5%;
+  box-sizing: border-box;
 }
 .cf-qr img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 @media (max-width: 640px) {
   .cert-sheet { border-radius: 6px; }
-  .cf-name { font-size: 3.9cqw; }
-  .cf-course { font-size: 1.7cqw; }
 }

@@ -1,64 +1,80 @@
-/** Central API helper — one place for the backend URL + auth headers. */
-export const API_BASE = (process.env.REACT_APP_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+/**
+ * api.js — one place for the backend URL, tokens and every request.
+ *
+ * Local dev  : REACT_APP_API_URL from .env.development  (http://localhost:5000)
+ * Production : REACT_APP_API_URL from .env.production
+ */
+/**
+ * Backend base URL — never hardcoded to a demo host.
+ *   dev        : .env.development  REACT_APP_API_URL=http://localhost:5000
+ *   production : REACT_APP_API_URL (e.g. https://oshas.us)
+ *                empty  -> same origin as the site (API served under /api)
+ */
+const ENV_API = (process.env.REACT_APP_API_URL || "").trim().replace(/\/+$/, "");
+export const API_BASE = ENV_API || (
+  process.env.NODE_ENV === "production" && typeof window !== "undefined"
+    ? window.location.origin
+    : "http://localhost:5000"
+);
 
 export const apiUrl = (p) => `${API_BASE}${p.startsWith("/") ? p : "/" + p}`;
 
-const TOKEN_KEY = "osheq_atp_token";
-const ADMIN_KEY = "osheq_admin_key";
+const TOKEN_KEY = "osheq_student_token";
 
-export const atpToken = {
+export const studentInfo = {
+  get: () => { try { return JSON.parse(localStorage.getItem("osheq_student_info") || "null"); } catch { return null; } },
+  set: (u) => localStorage.setItem("osheq_student_info", JSON.stringify(u || {})),
+  clear: () => localStorage.removeItem("osheq_student_info"),
+};
+
+export const studentToken = {
   get: () => localStorage.getItem(TOKEN_KEY) || "",
   set: (t) => localStorage.setItem(TOKEN_KEY, t),
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
-export const adminKey = {
-  get: () => localStorage.getItem(ADMIN_KEY) || "",
-  set: (k) => localStorage.setItem(ADMIN_KEY, k),
-  clear: () => localStorage.removeItem(ADMIN_KEY),
-};
 
-async function request(path, { method = "GET", body, auth = "atp" } = {}) {
+async function request(path, { method = "GET", body, auth = true } = {}) {
   const headers = { "Content-Type": "application/json" };
-  if (auth === "atp" && atpToken.get()) headers.Authorization = `Bearer ${atpToken.get()}`;
-  if (auth === "admin" && adminKey.get()) headers["x-admin-key"] = adminKey.get();
+  if (auth && studentToken.get()) headers.Authorization = `Bearer ${studentToken.get()}`;
 
   const res = await fetch(apiUrl(path), {
-    method, headers, body: body ? JSON.stringify(body) : undefined,
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
+
   let data = null;
   try { data = await res.json(); } catch { data = null; }
+
   if (!res.ok) {
-    const msg = (data && (data.error || data.message)) || `Request failed (${res.status})`;
-    const err = new Error(msg);
+    const err = new Error((data && data.error) || `Request failed (${res.status})`);
     err.status = res.status;
     err.data = data;
+    if (res.status === 401) studentToken.clear();
     throw err;
   }
   return data;
 }
 
 export const api = {
-  health: () => request("/api/health", { auth: "none" }),
+  health: () => request("/api/health", { auth: false }),
+  courses: (group) => request(`/api/courses${group ? `?group=${encodeURIComponent(group)}` : ""}`, { auth: false }),
 
-  /* ATP public */
-  applyAtp: (payload) => request("/api/atp/apply", { method: "POST", body: payload, auth: "none" }),
-  atpLogin: (email, password) => request("/api/atp/login", { method: "POST", body: { email, password }, auth: "none" }),
+  /* public */
+  register: (payload) => request("/api/register", { method: "POST", body: payload, auth: false }),
+  login: (email, password, type) => request("/api/login", { method: "POST", body: { email, password, type: type || "student" }, auth: false }),
+  verify: (certNo) => request(`/api/verify?certNo=${encodeURIComponent(certNo)}`, { auth: false }),
+  registrationStatus: (email) => request("/api/registration-status", { method: "POST", body: { email }, auth: false }),
 
-  /* ATP session */
-  me: () => request("/api/atp/me"),
+  /* student session */
+  me: () => request("/api/me"),
   changePassword: (currentPassword, newPassword) =>
-    request("/api/atp/change-password", { method: "POST", body: { currentPassword, newPassword } }),
-
-  /* admin */
-  adminLogin: (key) => request("/api/admin/login", { method: "POST", body: { key }, auth: "none" }),
-  atpApplications: (status) => request(`/api/atp${status ? `?status=${status}` : ""}`, { auth: "admin" }),
-  approveAtp: (id, password) => request(`/api/atp/${id}/approve`, { method: "POST", body: { password }, auth: "admin" }),
-  rejectAtp: (id) => request(`/api/atp/${id}/reject`, { method: "POST", auth: "admin" }),
+    request("/api/me/change-password", { method: "POST", body: { currentPassword, newPassword } }),
 
   /* certificates */
-  createCertificate: (payload) => request("/api/certificates", { method: "POST", body: payload, auth: "admin" }),
-  certificates: () => request("/api/certificates", { auth: "admin" }),
-  certificate: (certNo) => request(`/api/certificates/${encodeURIComponent(certNo)}`, { auth: "none" }),
-  verifyLegacy: (username, certificateNumber) =>
-    request(`/api/certificates/verify?username=${encodeURIComponent(username)}&certificateNumber=${encodeURIComponent(certificateNumber)}`, { auth: "none" }),
+  requestCertificate: (payload) => request("/api/certificates/request", { method: "POST", body: payload }),
+  myCertificates: () => request("/api/my-certificates"),
+
+  /* absolute download helper (browser handles the file itself) */
+  downloadHref: (id) => apiUrl(`/api/certificates/${id}/download`),
 };
