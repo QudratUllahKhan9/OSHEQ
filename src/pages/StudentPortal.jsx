@@ -5,24 +5,41 @@ import Footer from "../components/Footer/Footer";
 import { api, studentToken, apiUrl } from "../api";
 import "../account.css";
 
+/**
+ * Download one PDF. Two attempts on purpose:
+ *   1. the logged-in route (works for the owner)
+ *   2. the public route by certificate number (works even if the session just
+ *      expired, or if the file had to be rebuilt on the server)
+ * The server rebuilds the file when Vercel's /tmp no longer has it, so a 404
+ * here means the certificate itself is not issued.
+ */
 async function savePdf(id, certNo) {
-  const res = await fetch(apiUrl(`/api/certificates/${id}/download`), {
-    headers: { Authorization: `Bearer ${studentToken.get()}` },
-  });
-  if (!res.ok) {
-    let msg = "Download failed.";
-    try { msg = (await res.json()).error || msg; } catch { /* ignore */ }
-    throw new Error(msg);
+  const attempts = [];
+  if (id) attempts.push({ url: apiUrl(`/api/certificates/${id}/download`), auth: true });
+  if (certNo) attempts.push({ url: apiUrl(`/api/pdf/${encodeURIComponent(certNo)}`), auth: false });
+
+  let lastMsg = "Download failed.";
+  for (const at of attempts) {
+    const res = await fetch(at.url, {
+      headers: at.auth && studentToken.get() ? { Authorization: `Bearer ${studentToken.get()}` } : {},
+    });
+    if (!res.ok) {
+      try { lastMsg = (await res.json()).error || lastMsg; } catch { /* ignore */ }
+      continue;
+    }
+    const blob = await res.blob();
+    if (!blob.size) { lastMsg = "The file came back empty. Please try again."; continue; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `OSHEQ-${certNo || id}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
   }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `OSHEQ-${certNo || id}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  throw new Error(lastMsg);
 }
 
 const STATUS_LABEL = { pending: "Waiting for approval", issued: "Ready to download", rejected: "Rejected" };

@@ -93,6 +93,21 @@ const CertificateVerification = () => {
             </div>
           </dl>
 
+          <p style={{ marginTop: 18 }}>
+            <a
+              href={apiUrl(`/api/pdf/${encodeURIComponent(result.certNo || "")}`)}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: "inline-block", padding: "12px 20px", borderRadius: 10,
+                background: "#0b6b45", color: "#fff", fontWeight: 700,
+                textDecoration: "none", fontSize: 15,
+              }}
+            >
+              Download PDF
+            </a>
+          </p>
+
           <h2 className="vr-ok">Your Certificate is Verified</h2>
 
           <div className="vr-tick" aria-label="verified">
