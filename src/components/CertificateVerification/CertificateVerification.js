@@ -23,6 +23,9 @@ const CertificateVerification = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  /* A certificate that the database does not know (or that was rejected) gets
+     its own red "NOT VERIFIED" screen instead of a small inline warning. */
+  const [fail, setFail] = useState("");
 
   const runVerify = useCallback(async (fullName, certificateNumber) => {
     setLoading(true);
@@ -34,11 +37,19 @@ const CertificateVerification = () => {
       const res = await fetch(apiUrl(`/api/verify?${qs.toString()}`));
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || !data.ok) {
-        throw new Error((data && data.error) || "Certificate not found or details are incorrect.");
+        const msg = (data && data.error) || "Certificate not found or details are incorrect.";
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
       }
+      setFail("");
       setResult(data.certificate);
     } catch (e) {
-      setError(e.message || "Verification failed. Please try again.");
+      /* 400/404 = the number is not a valid issued certificate -> NOT VERIFIED.
+         Anything else (offline, 500) stays a soft warning so we never call a
+         real certificate fake because of a network hiccup. */
+      if (e.status === 400 || e.status === 404) setFail(e.message || "This certificate could not be verified.");
+      else setError(e.message || "Verification failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -70,6 +81,10 @@ const CertificateVerification = () => {
     return (
       <section className="vr-page">
         <div className="vr-card">
+          <div className="vr-status ok">
+            <FaCheckCircle /> VERIFIED
+          </div>
+
           <dl className="vr-fields">
             <div className="vr-row">
               <dt>Full Name</dt>
@@ -125,6 +140,38 @@ const CertificateVerification = () => {
           </div>
 
           <button type="button" className="vr-again" onClick={reset}>
+            <FaArrowLeft /> Verify another Certificate
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  /* ------------------------------------------------- NOT VERIFIED result */
+  if (fail) {
+    return (
+      <section className="vr-page">
+        <div className="vr-card">
+          <div className="vr-status bad">
+            <FaTimesCircle /> NOT VERIFIED
+          </div>
+          <h2 className="vr-ok bad">Certificate Not Verified</h2>
+          <p className="vr-note">{fail}</p>
+
+          <dl className="vr-fields">
+            <div className="vr-row">
+              <dt>Certificate No</dt>
+              <dd>{form.certificateNumber || "—"}</dd>
+            </div>
+            {form.fullName ? (
+              <div className="vr-row">
+                <dt>Name Entered</dt>
+                <dd>{form.fullName}</dd>
+              </div>
+            ) : null}
+          </dl>
+
+          <button type="button" className="vr-again" onClick={() => { setFail(""); reset(); }}>
             <FaArrowLeft /> Verify another Certificate
           </button>
         </div>
