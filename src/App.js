@@ -12,6 +12,7 @@ import ApproachPage from './components/About/ApproachPage';
 import StudentRegister from './pages/StudentRegister';
 import StudentLogin from './pages/StudentLogin';
 import StudentPortal from './pages/StudentPortal';
+import AcademyStudents from './pages/AcademyStudents';
 import ScrollToTop from "./ScrollToTop";
 
 import './unified-theme.css';

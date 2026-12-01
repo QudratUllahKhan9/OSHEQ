@@ -11,7 +11,7 @@ import "./CertificateVerification.css";
  * /verify/:certNo   -> deep link used by the QR code on the PDF
  *
  * The verified screen mirrors the approved design: labelled read-only boxes
- * (Full Name, Certificate No, Course Name, Date, ATP), a green "Download PDF"
+ * (Full Name, Certificate No, Course Name, Date, ATP) and the verified badge
  * button, then "Your Certificate is Verified" with a big green tick and a
  * "Verify another Certificate" link back.
  */
@@ -105,7 +105,6 @@ const CertificateVerification = () => {
       ["Date", result.dateText],
       ["ATP", result.provider || result.academy || "Safety Solution Pvt Ltd."],
     ];
-    const pdfHref = apiUrl(`/api/pdf/${encodeURIComponent(String(result.certNo || ""))}`);
     return (
       <section className="vr-page">
         <div className="vr-card">
@@ -117,10 +116,6 @@ const CertificateVerification = () => {
               </label>
             ))}
           </div>
-
-          <a className="vr-download" href={pdfHref} target="_blank" rel="noopener noreferrer">
-            Download PDF
-          </a>
 
           <h2 className="vr-ok">Your Certificate is Verified</h2>
           <div className="vr-tick" aria-hidden="true">
