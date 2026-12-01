@@ -62,7 +62,21 @@ export const api = {
 
   /* public */
   register: (payload) => request("/api/register", { method: "POST", body: payload, auth: false }),
-  login: (email, password, type) => request("/api/login", { method: "POST", body: { email, password, type: type || "student" }, auth: false }),
+  /* Login ab 200 + ok:false deta hai (pending / rejected / galat password),
+     is liye yahan error bana kar phenkte hain — UI ko wohi purana shape milta hai. */
+  login: async (email, password, type) => {
+    const data = await request("/api/login", {
+      method: "POST", body: { email, password, type: type || "student" }, auth: false,
+    });
+    if (!data || data.ok === false) {
+      const err = new Error((data && data.error) || "Sign in failed.");
+      err.status = data && data.status;
+      err.code = data && data.code;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  },
   verify: (certNo) => request(`/api/verify?certNo=${encodeURIComponent(certNo)}`, { auth: false }),
   registrationStatus: (email) => request("/api/registration-status", { method: "POST", body: { email }, auth: false }),
 

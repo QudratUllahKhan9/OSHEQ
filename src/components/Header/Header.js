@@ -11,6 +11,7 @@ import {
   FaUserPlus,
   FaThLarge,
   FaSignOutAlt,
+  FaUsers,
 } from "react-icons/fa";
 
 import { HiOutlineMenuAlt3, HiX } from "react-icons/hi";
@@ -72,6 +73,13 @@ export default function Header() {
                 <FaThLarge style={{ marginRight: 8 }} />
                 Dashboard
               </Link>
+              {isAcademy && (
+                <Link to="/academy/students"
+                  className={location.pathname === "/academy/students" ? "nav-link active" : "nav-link"}>
+                  <FaUsers style={{ marginRight: 8 }} />
+                  My students
+                </Link>
+              )}
               <Link to="/verify" className="nav-link">Verify a certificate</Link>
 
               <span className="who">
@@ -103,6 +111,7 @@ export default function Header() {
                 <small>{isAcademy ? "Academy / ATP account" : "Student account"}</small>
               </div>
               <Link to="/portal" className="mobile-link">Dashboard</Link>
+              {isAcademy && <Link to="/academy/students" className="mobile-link">My students</Link>}
               <Link to="/verify" className="mobile-link">Verify a certificate</Link>
               <button className="mobile-login" type="button" onClick={signOut}>
                 <FaSignOutAlt /> Sign out
