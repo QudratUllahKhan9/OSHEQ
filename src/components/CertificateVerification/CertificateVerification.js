@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  FaCheckCircle, FaTimesCircle, FaUser, FaHashtag, FaShieldAlt, FaArrowLeft,
-} from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { apiUrl } from "../../api";
 import "./CertificateVerification.css";
 
 /**
  * Public certificate verification.
  *
- * Everything talks to the operator's own backend (REACT_APP_API_URL) — no host
- * is hardcoded here, so the same build works on any domain.
- *
  * /verify           -> enter name + certificate number
- * /verify/:certNo   -> deep link, e.g. the QR / email link, auto-verified
+ * /verify/:certNo   -> deep link used by the QR code on the PDF
+ *
+ * The verified screen mirrors the approved design: labelled read-only boxes
+ * (Full Name, Certificate No, Course Name, Date, ATP), a green "Download PDF"
+ * button, then "Your Certificate is Verified" with a big green tick and a
+ * "Verify another Certificate" link back.
  */
 const CertificateVerification = () => {
   const { certNo: routeCertNo } = useParams();
@@ -21,11 +21,9 @@ const CertificateVerification = () => {
 
   const [form, setForm] = useState({ fullName: "", certificateNumber: "" });
   const [result, setResult] = useState(null);
+  const [fail, setFail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  /* A certificate that the database does not know (or that was rejected) gets
-     its own red "NOT VERIFIED" screen instead of a small inline warning. */
-  const [fail, setFail] = useState("");
 
   const runVerify = useCallback(async (fullName, certificateNumber) => {
     setLoading(true);
@@ -37,7 +35,7 @@ const CertificateVerification = () => {
       const res = await fetch(apiUrl(`/api/verify?${qs.toString()}`));
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || !data.ok) {
-        const msg = (data && data.error) || "Certificate not found or details are incorrect.";
+        const msg = (data && data.error) || "This certificate number was not found in our records.";
         const err = new Error(msg);
         err.status = res.status;
         throw err;
@@ -45,17 +43,17 @@ const CertificateVerification = () => {
       setFail("");
       setResult(data.certificate);
     } catch (e) {
-      /* 400/404 = the number is not a valid issued certificate -> NOT VERIFIED.
-         Anything else (offline, 500) stays a soft warning so we never call a
-         real certificate fake because of a network hiccup. */
-      if (e.status === 400 || e.status === 404) setFail(e.message || "This certificate could not be verified.");
+      /* 400/404 = number is not an issued certificate -> NOT VERIFIED page.
+         Anything else stays a soft warning so bad internet never labels a real
+         certificate as fake. */
+      if (e.status === 400 || e.status === 404) setFail(e.message || "This certificate number was not found in our records.");
       else setError(e.message || "Verification failed. Please try again.");
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Deep link: /verify/<certNo> — the link printed in the QR and the email.
+  // Deep link from the QR code on the PDF.
   useEffect(() => {
     if (routeCertNo) {
       setForm({ fullName: "", certificateNumber: routeCertNo });
@@ -65,63 +63,71 @@ const CertificateVerification = () => {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!form.certificateNumber.trim()) return;
     runVerify(form.fullName, form.certificateNumber);
   };
 
   const reset = () => {
     setResult(null);
+    setFail("");
     setError("");
     setForm({ fullName: "", certificateNumber: "" });
     navigate("/verify");
   };
 
-  /* ------------------------------------------------ verified result page */
-  if (result) {
+  /* ------------------------------------------------- NOT VERIFIED (red) */
+  if (fail) {
     return (
       <section className="vr-page">
         <div className="vr-card">
-          <div className="vr-status ok">
-            <FaCheckCircle /> VERIFIED
+          <div className="vr-status bad">&#10007; NOT VERIFIED</div>
+          <h2 className="vr-ok bad">Certificate not found</h2>
+          <p className="vr-note">{fail}</p>
+          <div className="vr-fields">
+            <label className="vr-field">
+              <span>Certificate No</span>
+              <input readOnly value={form.certificateNumber || "\u2014"} />
+            </label>
+          </div>
+          <button type="button" className="vr-again" onClick={reset}>
+            <FaArrowLeft /> Verify another Certificate
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  /* ------------------------------------------------------ VERIFIED card */
+  if (result) {
+    const rows = [
+      ["Full Name", String(result.name || "").toUpperCase()],
+      ["Certificate No", result.certNo],
+      ["Course Name", result.course],
+      ["Date", result.dateText],
+      ["ATP", result.provider || result.academy || "Safety Solution Pvt Ltd."],
+    ];
+    const pdfHref = apiUrl(`/api/pdf/${encodeURIComponent(String(result.certNo || ""))}`);
+    return (
+      <section className="vr-page">
+        <div className="vr-card">
+          <div className="vr-fields">
+            {rows.map(([label, value]) => (
+              <label className="vr-field" key={label}>
+                <span>{label}</span>
+                <input readOnly value={value || "\u2014"} />
+              </label>
+            ))}
           </div>
 
-          <dl className="vr-fields">
-            <div className="vr-row">
-              <dt>Full Name</dt>
-              <dd>{result.name || "—"}</dd>
-            </div>
-            <div className="vr-row">
-              <dt>Certificate No</dt>
-              <dd>{result.certNo || "—"}</dd>
-            </div>
-            <div className="vr-row vr-gap">
-              <dt>Course Name</dt>
-              <dd>{result.course || "—"}</dd>
-            </div>
-            <div className="vr-row">
-              <dt>Date</dt>
-              <dd>{result.dateText || "—"}</dd>
-            </div>
-            <div className="vr-row vr-gap">
-              <dt>ATP</dt>
-              <dd>{result.provider || result.academy || "—"}</dd>
-            </div>
-          </dl>
-
+          <a className="vr-download" href={pdfHref} target="_blank" rel="noopener noreferrer">
+            Download PDF
+          </a>
 
           <h2 className="vr-ok">Your Certificate is Verified</h2>
-
-          <div className="vr-tick" aria-label="verified">
-            <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
-              <circle cx="50" cy="50" r="50" fill="#1a9e2f" />
-              <path
-                d="M27 52.5 43 68 74 33"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+          <div className="vr-tick" aria-hidden="true">
+            <svg viewBox="0 0 100 100" role="img">
+              <circle cx="50" cy="50" r="48" fill="#16a34a" />
+              <path d="M28 52 L44 68 L74 34" fill="none" stroke="#ffffff"
+                    strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
 
@@ -133,99 +139,42 @@ const CertificateVerification = () => {
     );
   }
 
-  /* ------------------------------------------------- NOT VERIFIED result */
-  if (fail) {
-    return (
-      <section className="vr-page">
-        <div className="vr-card">
-          <div className="vr-status bad">
-            <FaTimesCircle /> NOT VERIFIED
-          </div>
-          <h2 className="vr-ok bad">Certificate Not Verified</h2>
-          <p className="vr-note">{fail}</p>
-
-          <dl className="vr-fields">
-            <div className="vr-row">
-              <dt>Certificate No</dt>
-              <dd>{form.certificateNumber || "—"}</dd>
-            </div>
-            {form.fullName ? (
-              <div className="vr-row">
-                <dt>Name Entered</dt>
-                <dd>{form.fullName}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          <button type="button" className="vr-again" onClick={() => { setFail(""); reset(); }}>
-            <FaArrowLeft /> Verify another Certificate
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   /* --------------------------------------------------------- input page */
   return (
-    <section className="verify-page">
-      <div className="verify-hero">
-        <h1>Certificate Verification</h1>
-        <p>Validate the authenticity of OSHEQ credentials instantly.</p>
-      </div>
-
-      <div className="container verify-layout">
-        <div className="verify-form-col">
-          <div className="card">
-            <h2>Enter Details</h2>
-            <p style={{ color: "var(--text-2)", marginBottom: 20, fontSize: "0.92rem", lineHeight: 1.6 }}>
-              Enter the holder name and certificate number exactly as printed, then click verify.
-            </p>
-
-            <form onSubmit={onSubmit}>
-              <div className="input-group">
-                <label htmlFor="vf-name"><FaUser /> Full Name</label>
-                <input
-                  id="vf-name"
-                  type="text"
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  placeholder="As per certificate"
-                  autoComplete="name"
-                />
-              </div>
-
-              <div className="input-group">
-                <label htmlFor="vf-no"><FaHashtag /> Certificate No</label>
-                <input
-                  id="vf-no"
-                  type="text"
-                  value={form.certificateNumber}
-                  onChange={(e) => setForm({ ...form, certificateNumber: e.target.value })}
-                  placeholder="e.g. 130192"
-                  required
-                />
-              </div>
-
-              <button type="submit" className="verify-btn" disabled={loading}>
-                <FaShieldAlt /> {loading ? "Verifying..." : "Verify Now"}
-              </button>
-            </form>
-          </div>
+    <section className="vr-page">
+      <div className="vr-card">
+        <div className="vr-head">
+          <h1>Verify a Certificate</h1>
+          <p>Enter the holder name and the certificate number printed on the certificate.</p>
         </div>
 
-        <div className="verify-result-col">
-          {error && (
-            <div className="status-box error">
-              <FaTimesCircle /> {error}
-            </div>
-          )}
-          {!error && (
-            <div className="status-box info">
-              <FaCheckCircle /> The certificate number can also be verified with the QR code — scanning it
-              opens the result directly.
-            </div>
-          )}
-        </div>
+        {error ? <div className="vr-status bad">{error}</div> : null}
+        {loading ? <p className="vr-note">Checking our records\u2026</p> : null}
+
+        <form onSubmit={onSubmit}>
+          <label className="vr-field">
+            <span>Full Name</span>
+            <input
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              placeholder="e.g. Qudrat Ullah Khan"
+              autoComplete="name"
+            />
+          </label>
+          <label className="vr-field">
+            <span>Certificate No</span>
+            <input
+              value={form.certificateNumber}
+              onChange={(e) => setForm({ ...form, certificateNumber: e.target.value })}
+              placeholder="e.g. 130192"
+              inputMode="numeric"
+              required
+            />
+          </label>
+          <button type="submit" className="vr-download" disabled={loading}>
+            {loading ? "Checking\u2026" : "Verify Certificate"}
+          </button>
+        </form>
       </div>
     </section>
   );

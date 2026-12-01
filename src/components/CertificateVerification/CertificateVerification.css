@@ -1,261 +1,128 @@
-/* =========================================================
-   OSHEQ 2.0 · Certificate Verification
-   ========================================================= */
-.verify-page {
-  min-height: 100vh;
-  background: linear-gradient(180deg, #fbf7ef 0%, #ffffff 100%);
-  padding-top: 100px;
-}
-.verify-hero {
-  position: relative;
-  padding: 100px 24px 70px;
-  background:
-    radial-gradient(60% 60% at 10% 20%, rgba(191,105,69,0.18), transparent 70%),
-    radial-gradient(50% 50% at 90% 80%, rgba(245,158,11,0.16), transparent 70%),
-    linear-gradient(180deg, #684431 0%, #684431 100%);
-  color: #ffffff;
-  text-align: center;
-  overflow: hidden;
-}
-.verify-hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(circle at center, #684431 0%, transparent 75%);
-}
-.verify-hero h1 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 800;
-  background: linear-gradient(135deg, #fbbf24, #f59e0b, #774c34);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin-bottom: 14px;
-}
-.verify-hero p { color: rgba(251,247,239,0.85); font-size: 1.08rem; }
-
-.verify-layout {
-  max-width: 1180px;
-  margin: -40px auto 100px;
-  padding: 0 24px;
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 24px;
-  position: relative;
-  z-index: 2;
-}
-.verify-form-col .card,
-.verify-result-col .status-box {
-  background: rgba(255,255,255,0.95);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 28px;
-  box-shadow: 0 18px 40px rgba(104,68,49,0.06);
-}
-.verify-form-col h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; color: var(--text); }
-.verify-form-col .card > p, .verify-form-col .card > small { color: var(--text-2); margin-bottom: 20px; }
-
-.input-group { margin-bottom: 14px; }
-.input-group label {
-  display: inline-flex; align-items: center; gap: 8px;
-  color: var(--text);
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin-bottom: 6px;
-}
-.input-group input {
-  width: 100%;
-  padding: 13px 16px;
-  background: #fbf7ef;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  color: var(--text);
-  font-size: 0.95rem;
-  font-family: inherit;
-  transition: all 0.25s var(--ease);
-}
-.input-group input:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(191,105,69,0.12);
-}
-
-.verify-btn {
-  width: 100%;
-  padding: 14px;
-  background: var(--brand-gradient);
-  background-size: 200% 200%;
-  color: #ffffff;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  box-shadow: 0 14px 30px rgba(191,105,69,0.35);
-  transition: transform 0.25s var(--ease), background-position 0.6s var(--ease);
-  animation: gradientShift 5s ease infinite;
-}
-.verify-btn:hover { transform: translateY(-2px); background-position: 100% 0; }
-.verify-btn:disabled { opacity: 0.7; cursor: wait; }
-
-.status-box.success {
-  border-color: rgba(119,76,52,0.4);
-  background: linear-gradient(135deg, rgba(119,76,52,0.06), rgba(255,255,255,0.96));
-}
-.status-box.success h3 {
-  display: inline-flex; align-items: center; gap: 8px;
-  color: var(--brand-success);
-  font-size: 1.2rem;
-  margin-bottom: 18px;
-}
-.result-grid { display: grid; gap: 8px; margin-bottom: 22px; }
-.result-grid p { color: var(--text-2); font-size: 0.95rem; }
-.result-grid p strong { color: var(--text); }
-
-.certificate-action-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
-.action-btn {
-  flex: 1;
-  padding: 12px 16px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.92rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.25s var(--ease);
-}
-.preview-btn { background: var(--brand-gradient); color: #ffffff; }
-.download-btn { background: rgba(245,158,11,0.14); color: #b45309; border: 1.5px solid rgba(245,158,11,0.3); }
-.preview-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(191,105,69,0.4); }
-.download-btn:hover { background: var(--brand-gold); color: #684431; transform: translateY(-2px); }
-
-.status-box.error {
-  background: rgba(244,63,94,0.06);
-  border-color: rgba(244,63,94,0.4);
-  color: #9f1239;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-}
-
-@media (max-width: 960px) {
-  .verify-layout { grid-template-columns: 1fr; }
-}
-
-/* ------------------------------------------------ verified result (green tick) */
+/* ---------------------------------------------------------- verify page
+ * Approved design: white card on a pale blue-grey page, navy labels with
+ * read-only boxes, green action button, serif green verdict, big green tick.
+ */
 .vr-page {
-  min-height: 78vh;
-  display: grid;
-  place-items: start center;
-  padding: 40px 18px 60px;
-  background: #eef3fb;
+  min-height: 70vh;
+  background: #eef1f6;
+  padding: 36px 16px 60px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
+
 .vr-card {
   width: 100%;
-  max-width: 440px;
-  background: #fff;
-  border-radius: 6px;
-  padding: 26px 22px 30px;
-  box-shadow: 0 1px 3px rgba(16, 34, 68, 0.12);
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(17, 38, 66, 0.10);
+  padding: 26px 24px 30px;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 }
-.vr-fields { margin: 0 0 6px; display: grid; gap: 10px; }
-.vr-row { display: block; }
-.vr-row.vr-gap { margin-top: 14px; }
-.vr-row dt {
-  color: #16376b;
+
+.vr-head { text-align: center; margin-bottom: 18px; }
+.vr-head h1 {
+  margin: 0 0 6px;
+  font-size: 1.32rem;
+  color: #16365f;
   font-weight: 700;
-  font-size: 0.98rem;
-  margin-bottom: 6px;
 }
-.vr-row dd {
-  margin: 0;
-  min-height: 42px;
+.vr-head p { margin: 0; font-size: .9rem; color: #5a6b84; line-height: 1.55; }
+
+.vr-fields { display: flex; flex-direction: column; gap: 14px; }
+
+.vr-field { display: block; }
+.vr-field span {
+  display: block;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #16365f;
+  margin-bottom: 7px;
+}
+.vr-field input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #c9d3e2;
+  border-radius: 6px;
+  background: #fff;
+  color: #44536b;
+  font-size: .95rem;
+  font-family: inherit;
+  outline: none;
+}
+.vr-field input:focus { border-color: #16365f; box-shadow: 0 0 0 3px rgba(22, 54, 95, .08); }
+.vr-field input[readonly] { background: #fff; }
+
+/* green action button (Download PDF / Verify) */
+.vr-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 8px;
+  padding: 12px 22px;
+  background: #0b6b45;
+  color: #ffffff;
+  border: 0;
+  border-radius: 6px;
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vr-download:hover { background: #095737; }
+.vr-download[disabled] { opacity: .65; cursor: default; }
+
+/* verdict */
+.vr-ok {
+  margin: 14px 0 8px;
+  text-align: center;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #16a34a;
+  letter-spacing: .01em;
+}
+.vr-ok.bad { color: #b4232a; font-size: 1.28rem; }
+
+.vr-tick { width: 108px; margin: 6px auto 14px; }
+.vr-tick svg { width: 100%; display: block; }
+
+.vr-again {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
-  border: 1px solid #b9c3d3;
-  border-radius: 4px;
-  color: #2c3e57;
-  font-size: 0.95rem;
-  background: #fbfcfe;
-  word-break: break-word;
-}
-.vr-ok {
-  margin: 30px 0 18px;
-  text-align: center;
-  color: #1a9e2f;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-.vr-tick {
-  width: 128px;
-  height: 128px;
-  margin: 0 auto 26px;
-  animation: vr-pop 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
-}
-.vr-tick svg { width: 100%; height: 100%; display: block; }
-.vr-tick path {
-  stroke-dasharray: 74;
-  stroke-dashoffset: 74;
-  animation: vr-draw 0.5s 0.22s ease-out forwards;
-}
-@keyframes vr-pop { from { transform: scale(0.72); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes vr-draw { to { stroke-dashoffset: 0; } }
-.vr-again {
-  display: block;
-  margin: 0 auto;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px auto 0;
   background: none;
   border: 0;
-  color: #5a7397;
-  font-size: 0.98rem;
   cursor: pointer;
-  padding: 6px 4px;
+  color: #5c6f8c;
+  font-size: .93rem;
+  font-weight: 600;
+  padding: 8px 10px;
 }
-.vr-again:hover { color: #16376b; text-decoration: underline; }
-.status-box.info {
-  background: rgba(22, 55, 107, 0.06);
-  color: #2c3e57;
-  border: 1px solid rgba(22, 55, 107, 0.14);
-}
-@media (max-width: 480px) {
-  .vr-ok { font-size: 1.28rem; }
-  .vr-tick { width: 112px; height: 112px; }
-}
+.vr-again:hover { color: #16365f; }
 
-
-/* ---------------------------------------------- verification status badge
- * Read at a glance, before anything else: VERIFIED (green) or
- * NOT VERIFIED (red). Same colours as the certificate palette.
- */
 .vr-status {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Montserrat', 'Segoe UI', sans-serif;
   font-weight: 800;
   letter-spacing: .09em;
-  font-size: 1rem;
-  padding: 10px 18px;
+  font-size: .9rem;
+  padding: 9px 16px;
   border-radius: 999px;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
 }
 .vr-status.ok  { background: #e6f6ec; color: #0b6b45; border: 1px solid #b7e2c6; }
 .vr-status.bad { background: #fdecec; color: #b4232a; border: 1px solid #f3c2c2; }
-.vr-ok.bad     { color: #b4232a; }
-.vr-note {
-  color: #5a6b66;
-  font-size: .95rem;
-  line-height: 1.65;
-  margin: 0 0 18px;
+
+.vr-note { color: #5a6b84; font-size: .93rem; line-height: 1.6; margin: 0 0 14px; }
+
+@media (max-width: 520px) {
+  .vr-page { padding: 20px 12px 40px; }
+  .vr-card { padding: 20px 16px 24px; }
+  .vr-ok { font-size: 1.25rem; }
+  .vr-tick { width: 88px; }
 }

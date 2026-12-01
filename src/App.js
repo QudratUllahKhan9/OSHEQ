@@ -25,6 +25,7 @@ function App() {
         <Route path="/register" element={<StudentRegister />} />
         <Route path="/login" element={<StudentLogin />} />
         <Route path="/portal" element={<StudentPortal />} />
+        <Route path="/academy/students" element={<AcademyStudents />} />
 
         {/* -------- legacy partner pages kept for existing links */}
         <Route path="/atp" element={<Atp />} />

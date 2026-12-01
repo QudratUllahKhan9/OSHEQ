@@ -68,6 +68,8 @@ export const api = {
 
   /* student session */
   me: () => request("/api/me"),
+  academyStudents: () => request("/api/academy/students"),
+  academyAddStudent: (body) => request("/api/academy/students", { method: "POST", body }),
   changePassword: (currentPassword, newPassword) =>
     request("/api/me/change-password", { method: "POST", body: { currentPassword, newPassword } }),
 
