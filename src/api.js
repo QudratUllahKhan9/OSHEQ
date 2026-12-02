@@ -84,6 +84,9 @@ export const api = {
   me: () => request("/api/me"),
   academyStudents: () => request("/api/academy/students"),
   academyAddStudent: (body) => request("/api/academy/students", { method: "POST", body }),
+  /* Academy apne hi students ko accept / reject karti hai. */
+  academyApproveStudent: (id) => request(`/api/academy/students/${id}/approve`, { method: "POST", body: {} }),
+  academyRejectStudent: (id, reason) => request(`/api/academy/students/${id}/reject`, { method: "POST", body: { reason: reason || "" } }),
   changePassword: (currentPassword, newPassword) =>
     request("/api/me/change-password", { method: "POST", body: { currentPassword, newPassword } }),
 
