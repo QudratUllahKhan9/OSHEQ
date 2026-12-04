@@ -100,3 +100,87 @@ button:focus-visible,a:focus-visible {outline:3px solid var(--gold-500);outline-
 .stats-section .stat-item .stat-counter {color:var(--text)}
 .stats-section .stat-item .stat-label,.stats-section .stat-item .stat-icon,.stats-section .eyebrow {color:var(--sienna-700)}
 .testimonials-section .testimonial-header h2,.testimonials-section .testimonial-header p {color:var(--text)}
+
+/* ============================================================
+   OSHEQ 4.0 — Light professional layer
+   Soft neutral canvas, one deep-teal accent, calm typography.
+   Imported last, so it wins over the earlier cream palette.
+   ============================================================ */
+:root{
+  --bg:#f6f7f8; --bg-2:#eef1f2; --paper:#ffffff; --surface:#ffffff;
+  --line:#e3e8e7; --line-2:#cfd8d6;
+  --text:#14201f; --text-2:#43524f; --text-3:#6b7b78; --text-4:#93a29f;
+  --forest-900:#14201f; --forest-800:#1d2f2c; --forest-700:#274b45;
+  --forest-600:#12665a; --forest-500:#158a76; --forest-100:#dcefe9;
+  --sienna-700:#12665a; --sienna-600:#0f7a67; --sienna-500:#15986a;
+  --sienna-400:#3dbb8c; --sienna-100:#e3f4ec;
+  --gold-700:#8c6b31; --gold-500:#b99456; --gold-400:#d8bb84; --gold-100:#f6efe0;
+  --brand-ink:#14201f; --brand-primary:#0f7a67; --brand-secondary:#b99456;
+  --brand-error:#b3261e; --muted:#6b7b78; --light-bg:#f6f7f8; --white:#ffffff;
+  --border:#e3e8e7;
+  --page-gradient:#f6f7f8;
+  --card-gradient:#ffffff;
+  --brand-gradient:linear-gradient(135deg,#0f7a67 0%,#14907a 100%);
+  --soft-shadow:0 1px 2px rgba(16,32,31,.04),0 10px 30px rgba(16,32,31,.06);
+  --radius-card:16px;
+}
+html,body,#root{background:#f6f7f8 !important;color:var(--text)}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,h4,h5,h6{color:var(--text);letter-spacing:-.02em}
+.osheq-header,header{background:rgba(255,255,255,.92) !important;backdrop-filter:saturate(140%) blur(10px);
+  border-bottom:1px solid var(--line) !important}
+.brand img,.footer-logo{filter:none !important}
+/* kill the cream gradient on every big section */
+.hero-container,.body-container,.stats-section,.what-we-do-section,.body-card-section,
+.qualifications-section,.top-courses-section,.about-section,.news-section,.testimonials-section,
+.faqs-section,.qualifications-page-wrapper,.course-detail-wrapper,.enroll-page,.enroll-hero,
+.atp-login-container,.atp-apply-container,.about-page,.about-us-page,.contact-section,.contact-page,
+.consultation-page,.approach-page,.certificate-verification-section{
+  background:#f6f7f8 !important;color:var(--text)}
+.hero-photo-main{border-radius:24px !important;border:1px solid var(--line) !important;box-shadow:var(--soft-shadow)}
+.btn-primary,.btn-sienna,.btn-enroll,.nav-cta,.mobile-login,.modal-apply-btn,.detail-enroll-btn,
+.course-enroll-action,.login-btn,.submit-btn,.verify-btn,.acct-btn{
+  background:var(--brand-gradient) !important;color:#fff !important;border:1px solid transparent !important;
+  border-radius:10px;box-shadow:0 6px 16px rgba(15,122,103,.18);font-weight:600}
+.btn-primary:hover,.btn-sienna:hover,.nav-cta:hover,.course-enroll-action:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.qual-card,.program-card,.category-card,.news-card,.testimonial-card,.benefit-card,.enroll-card,
+.atp-login-card,.atp-apply-card,.acct-card,.portal-panel{
+  background:#fff !important;border:1px solid var(--line) !important;border-radius:16px !important;
+  box-shadow:var(--soft-shadow) !important;color:var(--text)}
+.footer-section{background:#fff !important;color:var(--text-2);border-top:1px solid var(--line)}
+.footer-section p,.footer-section a,.footer-section .contact-row,.footer-section .copyright,
+.footer-section .column-title,.footer-section .footer-brand-tagline{color:var(--text-2)}
+.footer-section .social-link{background:#f2f5f5;color:var(--forest-700);border-color:var(--line)}
+.eyebrow{color:var(--forest-600) !important;letter-spacing:.13em}
+.editorial-quote{background:#fff;border:1px solid var(--line);color:var(--text)}
+::selection{background:#cdeee3;color:#0b3d35}
+a{color:var(--forest-600)}
+:focus-visible{outline:2px solid #9cd9c8;outline-offset:2px}
+
+/* ============================================================
+   Motion layer — calm, scroll-driven reveals.
+   Everything below is disabled for prefers-reduced-motion.
+   ============================================================ */
+@keyframes osheqFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes osheqFade{from{opacity:0}to{opacity:1}}
+.hero-container h1,.hero-container p,.hero-container .btn-primary,.hero-content,
+.hero-photo-main,.section-heading h2,.section-heading p,.editorial-quote{
+  animation:osheqFadeUp .72s cubic-bezier(.22,1,.36,1) both}
+.hero-photo-main{animation-delay:.08s}
+[data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+[data-reveal].is-visible{opacity:1;transform:none}
+.qual-card,.program-card,.category-card,.news-card,.testimonial-card,.benefit-card,.acct-card,.portal-panel{
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,border-color .3s ease}
+.qual-card:hover,.program-card:hover,.category-card:hover,.news-card:hover,.testimonial-card:hover,.benefit-card:hover{
+  transform:translateY(-4px);box-shadow:0 18px 40px rgba(16,32,31,.10);border-color:#cfe4dd !important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important}
+  [data-reveal]{opacity:1 !important;transform:none !important}
+}
+/* fluid type + tighter rhythm on small screens */
+@media (max-width:640px){
+  h1{font-size:clamp(1.7rem,7vw,2.2rem) !important;line-height:1.22}
+  .qual-card,.program-card,.category-card{padding:16px !important}
+}

@@ -16,8 +16,10 @@ import AcademyStudents from './pages/AcademyStudents';
 import ScrollToTop from "./ScrollToTop";
 
 import './unified-theme.css';
+import useScrollReveal from './useScrollReveal';
 
 function App() {
+  useScrollReveal();
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
