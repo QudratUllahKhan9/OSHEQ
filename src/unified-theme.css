@@ -1,34 +1,33 @@
 /* One shared warm palette. Imported after all page styles. */
 :root {
-  --bg:#f5efe5; --bg-2:#efe1cc; --paper:#fffaf2; --surface:#fffdf9;
-  --line:#dfcbb1; --line-2:#cfb18f;
-  --text:#684431; --text-2:#785b47; --text-3:#8b6951; --text-4:#9c8066;
-  --forest-900:#684431; --forest-800:#775139; --forest-700:#895c3e;
-  --forest-600:#9a6745; --forest-500:#ab7852; --forest-100:#ead8bf;
-  --sienna-700:#914628; --sienna-600:#a95435; --sienna-500:#bc6244; --sienna-400:#ce8b64; --sienna-100:#f3dfcf;
-  --gold-700:#977148; --gold-500:#c49b65; --gold-400:#ddb887; --gold-100:#f4e6cf;
+  --bg:#f3f9f6; --bg-2:#e2f1ea; --paper:#ffffff; --surface:#fcfefd;
+  --line:#d3e6de; --line-2:#aed0c2;
+  --text:#123641; --text-2:#35575f; --text-3:#54737a; --text-4:#6f8b90;
+  --forest-900:#0f3b47; --forest-800:#164652; --forest-700:#1c5a5e;
+  --forest-600:#23696c; --forest-500:#2f7a72; --forest-100:#d8ede5;
+  --sienna-700:#0f6b4c; --sienna-600:#14845b; --sienna-500:#199768; --sienna-400:#4fb387; --sienna-100:#dcf2e7;
+  --gold-700:#3f7f45; --gold-500:#74c06c; --gold-400:#9bd392; --gold-100:#e6f5e2;
   --brand-ink:var(--text); --brand-primary:var(--sienna-600);
-  --brand-secondary:var(--gold-500); --brand-error:var(--sienna-700);
+  --brand-secondary:var(--gold-500); --brand-error:#a32d2d;
   --osheq-gold:var(--gold-400); --osheq-gold-dark:var(--gold-700); --text-dark:var(--text);
-  --muted:var(--text-3); --light-bg:var(--bg); --white:#fffdf9;
+  --muted:var(--text-3); --light-bg:var(--bg); --white:#ffffff;
   --osheq-light:var(--paper); --osheq-text:var(--text); --osheq-gray:var(--text-3);
   --border:var(--line); --brand-success:var(--sienna-500);
-  --page-gradient:linear-gradient(135deg,#fff9ef 0%,#f5eada 52%,#efdbc0 100%);
-  --card-gradient:linear-gradient(135deg,#fffdf9,#fbf2e5);
-  --brand-gradient:linear-gradient(135deg,#ae5536 0%,#b86b44 48%,#a77b46 100%);
-  --soft-shadow:0 18px 54px rgba(104,68,49,.10);
+  --page-gradient:linear-gradient(135deg,#fbfefd 0%,#eff8f4 52%,#e0f1e9 100%);
+  --card-gradient:linear-gradient(135deg,#ffffff,#f4fbf7);
+  --brand-gradient:linear-gradient(135deg,#164652 0%,#14845b 55%,#199768 100%);
+  --soft-shadow:0 18px 54px rgba(22,70,82,.12);
 }
 body,#root {background:var(--page-gradient);color:var(--text)}
 h1,h2,h3,h4,h5,h6 {color:var(--text)}
 .osheq-header {background:var(--page-gradient);border:0}
-.brand img,.footer-logo {filter:sepia(1) saturate(.8)}
 .hero-container,.body-container,.stats-section,.what-we-do-section,.body-card-section,.qualifications-section,.top-courses-section,.about-section,.news-section,.testimonials-section,.faqs-section,.qualifications-page-wrapper,.course-detail-wrapper,.enroll-page,.enroll-hero,.atp-login-container,.atp-apply-container,.about-page,.about-us-page,.contact-section,.contact-page,.consultation-page,.approach-page,.certificate-verification-section {background:var(--page-gradient);color:var(--text)}
 .hero-photo-main {border-radius:160px 160px 18px 18px;border:8px solid var(--paper);object-position:center 25%}
 .hero-photo-tape {max-width:60%;border-radius:18px;overflow:hidden;box-shadow:var(--soft-shadow)}
 .hero-photo-tape img {width:100%;height:100%;object-fit:cover}
 .hero-photo-label {color:var(--sienna-700)}
 .editorial-quote {background:var(--card-gradient);color:var(--text);border:1px solid var(--line);border-radius:14px}
-.btn-primary,.btn-sienna,.btn-enroll,.nav-cta,.mobile-login,.modal-apply-btn,.detail-enroll-btn,.course-enroll-action,.login-btn,.submit-btn,.verify-btn {background:var(--brand-gradient);color:#fffdf9;border-color:transparent;box-shadow:0 8px 18px rgba(145,70,40,.15)}
+.btn-primary,.btn-sienna,.btn-enroll,.nav-cta,.mobile-login,.modal-apply-btn,.detail-enroll-btn,.course-enroll-action,.login-btn,.submit-btn,.verify-btn {background:var(--brand-gradient);color:#fffdf9;border-color:transparent;box-shadow:0 8px 18px rgba(22,70,82,.22)}
 .btn-primary:hover,.btn-sienna:hover,.nav-cta:hover,.course-enroll-action:hover {transform:translateY(-2px);filter:brightness(1.05)}
 .qual-card,.program-card,.category-card,.news-card,.testimonial-card,.benefit-card,.enroll-card,.atp-login-card,.atp-apply-card {background:var(--card-gradient);color:var(--text);border:1px solid var(--line);box-shadow:var(--soft-shadow);border-radius:18px}
 .footer-section {background:var(--page-gradient);color:var(--text);border-top:1px solid var(--line)}
@@ -184,3 +183,21 @@ a{color:var(--forest-600)}
   h1{font-size:clamp(1.7rem,7vw,2.2rem) !important;line-height:1.22}
   .qual-card,.program-card,.category-card{padding:16px !important}
 }
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes flow{to{background-position:200% 0}}
+.hero-text>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-text>*:nth-child(2){animation-delay:.1s}.hero-text>*:nth-child(3){animation-delay:.2s}
+.hero-text>*:nth-child(4){animation-delay:.3s}.hero-text>*:nth-child(5){animation-delay:.4s}.hero-text>*:nth-child(6){animation-delay:.5s}
+.hero-text h1 .accent{background:linear-gradient(90deg,#164652,#199768,#74c06c,#164652);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 5s linear infinite}
+.hero-photo-main{animation:rise .9s .15s both}
+.hero-photo-tape{animation:bob 6s ease-in-out infinite}
+.editorial-quote{animation:bob 7s 1s ease-in-out infinite}
+.qual-card,.program-card,.category-card,.news-card,.testimonial-card,.benefit-card{transition:translate .3s,box-shadow .3s}
+.qual-card:hover,.program-card:hover,.category-card:hover,.news-card:hover,.testimonial-card:hover,.benefit-card:hover{translate:0 -8px;box-shadow:0 28px 60px rgba(22,70,82,.2)}
+.portal-panel{animation:rise .6s both}
+@media(prefers-reduced-motion:reduce){.hero-text>*,.hero-text h1 .accent,.hero-photo-main,.hero-photo-tape,.editorial-quote,.portal-panel{animation:none}}
+.footer-section .footer-bottom{background:#e2f1ea;border-color:var(--line)}
+.footer-section .copyright strong,.footer-section .copyright span,.footer-section .contact-row strong,.footer-section .contact-label{color:var(--sienna-600)}

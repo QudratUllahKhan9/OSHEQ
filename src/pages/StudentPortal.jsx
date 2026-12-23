@@ -42,8 +42,8 @@ async function savePdf(id, certNo) {
   throw new Error(lastMsg);
 }
 
-const STATUS_LABEL = { pending: "Waiting for approval", issued: "Ready to download", rejected: "Rejected" };
-const STATUS_CLASS = { pending: "pill-pending", issued: "pill-issued", rejected: "pill-rejected" };
+const STATUS_LABEL = { pending: "Waiting for approval", issued: "Ready to download", rejected: "Rejected", blocked: "Blocked" };
+const STATUS_CLASS = { pending: "pill-pending", issued: "pill-issued", rejected: "pill-rejected", blocked: "pill-rejected" };
 
 export default function StudentPortal() {
   const navigate = useNavigate();

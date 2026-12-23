@@ -4,6 +4,7 @@ import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
 import { api, studentToken, studentInfo } from "../api";
 import "../account.css";
+import AuthStage from "../components/AuthStage/AuthStage";
 
 /**
  * Sign in — email + password only.
@@ -51,22 +52,17 @@ export default function StudentLogin() {
     <>
       <Header />
       <main className="acct-page">
-        <div className="acct-wrap">
-          <div className="acct-split">
-            <div className="acct-aside">
-              <span className="eyebrow">Student portal</span>
-              <h2>Your certificates, in one place</h2>
-              <p style={{ color: "var(--text-2)", fontSize: ".93rem", lineHeight: 1.65 }}>
-                Sign in to check your application, ask for a certificate and download
-                the ones that are ready.
-              </p>
-              <ul>
-                <li>You can sign in only after an admin approves your account.</li>
-                <li>Your password is sent to the email you registered with.</li>
-                <li>Every certificate carries a QR code anyone can check.</li>
-              </ul>
-            </div>
-
+        <AuthStage
+          variant="student"
+          holder="Your name"
+          title="Your certificates, in one place"
+          lead="Sign in to check your application, ask for a certificate and download the ones that are ready."
+          points={[
+            "You can sign in after an admin approves your account",
+            "Your password is sent to your registered email",
+            "Every certificate carries a QR code anyone can check",
+          ]}
+        >
             <form className="acct-card" onSubmit={submit}>
               <div className="acct-head" style={{ marginBottom: 18 }}>
                 <h1>Sign in</h1>
@@ -151,8 +147,7 @@ export default function StudentLogin() {
                 provider? <Link to="/BecomeATP">Become an ATP</Link>.
               </p>
             </form>
-          </div>
-        </div>
+        </AuthStage>
       </main>
       <Footer />
     </>

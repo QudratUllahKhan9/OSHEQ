@@ -126,7 +126,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212,162,88, 0.14);
+  background: rgba(116,192,108, 0.14);
   color: var(--gold-400);
   border-radius: 2px;
   font-size: 0.95rem;
@@ -139,7 +139,7 @@
   justify-content: center;
   width: 40px; height: 40px;
   border-radius: 2px;
-  background: rgba(212,162,88, 0.12);
+  background: rgba(116,192,108, 0.12);
   color: var(--gold-400);
   font-size: 0.95rem;
   transition: all 0.2s var(--ease);
@@ -153,12 +153,12 @@
 .footer-divider {
   border: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212,162,88,0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(116,192,108,0.3), transparent);
   margin: 0;
 }
 .footer-bottom {
   padding: 22px 0;
-  background: rgba(104,68,49,0.25);
+  background: rgba(22,70,82,0.12);
 }
 .bottom-container {
   max-width: 1320px;

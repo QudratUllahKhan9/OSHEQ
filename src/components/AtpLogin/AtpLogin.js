@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, studentToken, studentInfo } from "../../api";
 import "./AtpLogin.css";
+import AuthStage from "../AuthStage/AuthStage";
 
 /**
  * ATP (academy) sign-in. This is the only place an academy signs in —
@@ -37,18 +38,13 @@ export default function AtpLogin() {
 
   return (
     <div className="atp-login-container">
-      <div className="partner-intro">
-        <span className="eyebrow">AUTHORIZED TRAINING PARTNERS</span>
-        <h1>Your expertise.<br /><em>Our shared mission.</em></h1>
-        <p>Sign in to manage your academy, your students and the certificates you issue.</p>
-        <ul>
-          <li>Issue certificates for your students</li>
-          <li>Edit your academy details</li>
-          <li>Track every certificate you requested</li>
-        </ul>
-        <Link to="/BecomeATP" className="btn btn-primary">Become a training partner</Link>
-      </div>
-
+      <AuthStage
+        variant="academy"
+        holder="Your student"
+        title="Your academy, your certificates"
+        lead="Sign in to manage your academy, your students and the certificates you issue."
+        points={["Issue certificates for your students", "Edit your academy details", "Track every certificate you requested"]}
+      >
       <div className="atp-login-card">
         <div className="login-header">
           <div className="login-icon">ATP</div>
@@ -96,6 +92,7 @@ export default function AtpLogin() {
           </p>
         </form>
       </div>
+      </AuthStage>
     </div>
   );
 }

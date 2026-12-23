@@ -1,0 +1,47 @@
+.stage{display:grid;grid-template-columns:1.1fr 1fr;max-width:1180px;margin:32px auto;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(22,70,82,.18);--a:#199768;--b:#74c06c;--deep:#0f3b47;animation:stageIn .7s cubic-bezier(.2,.7,.2,1) both}
+.stage-academy{--a:#23696c;--b:#4fb3a5;--deep:#112c45}
+.stage-show{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:42px;overflow:hidden;color:#fff;background:linear-gradient(150deg,var(--deep),var(--a) 130%);perspective:1100px}
+.stage-waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.wave{fill:var(--b);animation:drift 11s ease-in-out infinite alternate}
+.w1{opacity:.28}.w2{opacity:.18;animation-duration:8s;animation-direction:alternate-reverse}.w3{opacity:.3;animation-duration:14s}
+.stage-show h2{color:#fff;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.15;margin:0 0 10px;font-family:Georgia,"Times New Roman",serif}
+.stage-show p{color:#e6f5ef;margin:0;max-width:42ch;line-height:1.7}
+.stage-cert{align-self:center;width:min(270px,72%);animation:float 6s ease-in-out infinite}
+.cert-tilt{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-9deg));transition:transform .25s ease-out}
+.cert-tilt svg{display:block;width:100%}
+.c-dark{fill:var(--a)}.c-light{fill:var(--b)}
+.c-title{font:700 44px Georgia,serif;fill:#17505a;text-anchor:middle}
+.c-name{font:700 78px Georgia,serif;fill:var(--a);text-anchor:middle}
+.c-line{fill:#d7e2e0;transform-box:fill-box;transform-origin:center;animation:grow .7s ease both}
+.c-seal{fill:none;stroke:var(--a);stroke-width:12;stroke-dasharray:580;animation:draw 1.3s 1.2s ease both}
+.c-tick{fill:none;stroke:var(--b);stroke-width:18;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140;animation:draw .6s 2.2s ease both}
+.cert-shine{position:absolute;inset:-20% auto -20% -60%;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:shine 5s 2s ease-in-out infinite}
+.stage-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stage-points li{padding-left:28px;position:relative;font-size:.92rem;animation:slideIn .5s ease both}
+.stage-points li::before{content:"✓";position:absolute;left:0;font-weight:800;color:#b9efb0}
+.stage-form{display:flex;align-items:center;justify-content:center;padding:42px}
+.stage-form>*{width:100%;max-width:420px}
+.stage .stage-form .acct-card,.stage .stage-form .atp-login-card{box-shadow:none;border:0;background:transparent;padding:0;margin:0;backdrop-filter:none}
+.stage-form input{transition:border-color .2s,box-shadow .2s,transform .2s}
+.stage-form input:focus{border-color:var(--a);box-shadow:0 0 0 4px rgba(25,151,104,.16);transform:translateY(-1px);outline:none}
+.stage-form button[type=submit]{position:relative;overflow:hidden;background:linear-gradient(110deg,var(--deep),var(--a),var(--b),var(--a));background-size:260% 100%;color:#fff;transition:background-position .6s,transform .2s}
+.stage-form button[type=submit]:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px)}
+.stage-form .acct-alert,.stage-form .login-error{animation:shake .4s ease}
+@keyframes stageIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@keyframes drift{from{transform:translate(-18px,0)}to{transform:translate(18px,-22px)}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:580}}
+.c-tick{animation-name:drawTick}
+@keyframes drawTick{from{stroke-dashoffset:140}}
+@keyframes shine{0%{left:-60%}45%,100%{left:150%}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(max-width:860px){.stage{grid-template-columns:1fr;margin:14px;border-radius:20px}.stage-form{order:-1;padding:28px 20px}.stage-show{padding:28px 22px}}
+@media(prefers-reduced-motion:reduce){.stage,.stage *{animation:none!important;transition:none!important}.cert-shine{display:none}}
+.atp-login-container{display:block!important;max-width:none!important;padding:16px!important}
+.stage .stage-form .acct-card,.stage .stage-form .atp-login-card{border:0!important;box-shadow:none!important;width:100%!important;max-width:420px!important}
+.stage-academy .input-group{position:relative}
+.stage-academy .input-group input{width:100%;box-sizing:border-box}
+.stage-academy .show-btn{position:absolute;right:10px;bottom:11px;border:0;background:transparent;cursor:pointer;font-weight:700;color:var(--a)}
+.stage-academy .login-submit{width:100%}
